@@ -1,29 +1,28 @@
-# Gemini Yemao 动态像素光标
+# Gemini Yemao 精细插画版
 
-[下载成品和离线预览](https://github.com/llyjpgt/Gemini-Yemao-Pixel-Cursors/releases/tag/v1.0.0)
+[下载精细插画版](https://github.com/llyjpgt/Gemini-Yemao-Pixel-Cursors/releases/tag/illustrated-v1.0.0) · [原像素版](https://github.com/llyjpgt/Gemini-Yemao-Pixel-Cursors/releases/tag/v1.0.0)
 
-根据 `Gemini yemao.jpg` 手绘的猫耳像素光标。造型保留参考图里的奶油金长发、浅粉耳廓、红瞳与右侧深色猫耳形发夹。每个状态有 8 帧循环，功能符号与点击热点固定，角色会眨眼或轻微起伏。
+与原像素版并行的主题。角色以 `Gemini yemao.jpg` 为参考，用内置 ImageGen 制作透明插画，保留奶油金长发、浅粉猫耳、玫红眼睛和右侧深色发夹。精细插画版和像素版拥有各自的安装目录、方案名和恢复备份，可同时安装并在系统中切换。
 
-## 预览
+## 预览与规格
 
-打开 `preview.html`。可切换 32、48、64 px 和浅深色背景，暂停动画，点击卡片查看热点坐标。悬停时浏览器使用该尺寸的静态光标。
+打开 `preview.html` 查看 18 种状态。每种状态包含 8 帧，提供 32、48、64 px。可切换浅色或深色背景，暂停动画，点击卡片显示热点坐标。功能标记和热点保持固定，人物轻微浮动和眨眼，繁忙与后台状态保留星环动效。鼠标悬停时浏览器试用静态光标。
+
+两版的 Windows ANI/CUR 和 Linux Xcursor 使用相同的帧数、像素尺寸、动画节奏与像素格式。主题运行只需系统加载预先渲染好的光标帧。源插画和用于构建的渲染器随包提供，系统应用光标时只读取目标尺寸的光标文件。
 
 ## Windows
 
-解压后运行 `Windows/GeminiYemaoSetup.exe`，选择尺寸。首次应用会备份当前指针，之后可在安装器内还原。也可右键对应目录下的 `install_32x32.inf`、`install_48x48.inf` 或 `install_64x64.inf` 注册方案，然后在「鼠标属性 → 指针」选择 Gemini Yemao。每个尺寸同时提供 `.ani` 动画版和 `.cur` 静态版，可逐个浏览选用。
+运行 `Windows/GeminiYemaoIllustratedSetup.exe`，选择所需尺寸。首次应用会备份当时正在使用的方案，之后可用安装器恢复。如安装器提示需要重新应用，在「鼠标属性 → 指针」选择 `Gemini Yemao Illustrated` 的对应尺寸并点击「应用」。也可右键使用尺寸目录下的 `.inf` 注册方案，或单独选用 `.ani` 动态光标和 `.cur` 静态光标。
 
-Windows 指针方案提供 17 个系统槽位。第 18 个「抓手拖拽」随包附带，适用于支持自定义光标的应用，也可手动分配到任一 Windows 槽位。
+Windows 指针方案有 17 个系统槽位，「抓手拖拽」作为第 18 个独立素材提供，可分配到已有槽位或供支持自定义光标的应用使用。
 
-## macOS
+## macOS 与 Linux
 
-安装 [Mousecape](https://github.com/alexzielenski/Mousecape/releases)。双击 `macOS_Mousecape` 下任意一档 `.cape` 导入，也可运行 `bash macOS_Mousecape/install_macos.command` 导入三档，再在 Mousecape 中选择方案应用。每档包含 1× 和 2× 图像。
+- macOS 用 [Mousecape](https://github.com/alexzielenski/Mousecape/releases) 导入 `.cape` 并选择尺寸。各档含 1× 和 2× 图像，也可用 `bash macOS_Mousecape/install_macos.command` 导入三档。
+- Linux 运行 `bash Linux_Xcursor/install_linux.sh`，在桌面设置里选 `GeminiYemao-Illustrated` 和尺寸。卸载前先切换到其他主题，再运行 `bash Linux_Xcursor/uninstall_linux.sh`。
 
-## Linux
+## 源码与构建
 
-运行 `bash Linux_Xcursor/install_linux.sh`，再在桌面光标设置里选择 `GeminiYemao-Pixel` 和 32、48 或 64 px。手动设置 Xcursor 的环境可使用 `XCURSOR_THEME=GeminiYemao-Pixel` 和 `XCURSOR_SIZE=48`。移除前先切换到别的光标主题，再运行 `bash Linux_Xcursor/uninstall_linux.sh`。
+`src/portrait.png` 是透明角色素材，`src/portrait-prompt.txt` 保存内置 ImageGen 的生成提示词。生成器复用像素版的角色映射、动画节奏、热点和各平台包装方式。上游项目为 [Byumo/Gemini-Pixel-Cursors v1.0.0](https://github.com/Byumo/Gemini-Pixel-Cursors/releases/tag/v1.0.0)，沿用代码的许可见 `LICENSE-upstream.txt`。
 
-## 原项目与本版构建
-
-[Byumo/Gemini-Pixel-Cursors v1.0.0](https://github.com/Byumo/Gemini-Pixel-Cursors/releases/tag/v1.0.0) 的标签源码包含 WinForms 安装器、离线预览和 GIF，原生光标文件在 Release 附件内。本版沿用 18 种状态、三档尺寸、64 px 热点约定、Mousecape 标识符映射和 Windows 安装器的基本流程。重绘后的像素素材从 `src/art.mjs` 生成，输出为 Windows CUR/ANI、Linux Xcursor、macOS Mousecape 和离线预览。参考 JPG 保存在原有 Google Drive 文件中。上游许可证见 `LICENSE-upstream.txt`。
-
-重建需要 Node.js 18+。在解压目录运行 `node src/build.mjs ./rebuilt ./payload`。在 Windows 上运行 `powershell -ExecutionPolicy Bypass -File src/build-windows.ps1 -PayloadDirectory ./payload -OutputExe ./rebuilt/Windows/GeminiYemaoSetup.exe` 编译安装器，需要系统自带的 .NET Framework 4.x C# 编译器和 `tar.exe`。
+使用 Node.js 18+，在解压目录执行 `npm ci --prefix src`，然后运行 `node src/build.mjs ./rebuilt ./payload` 生成原生光标。在 Windows 上运行 `powershell -ExecutionPolicy Bypass -File src/build-windows.ps1 -PayloadDirectory ./payload -OutputExe ./rebuilt/Windows/GeminiYemaoIllustratedSetup.exe` 构建图形安装器。

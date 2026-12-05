@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Gemini Yemao · 精细插画光标</title>
+<style>
+  :root {color-scheme:light;--page:#fcf4ed;--surface:#fffaf6;--tile:#fff4e7;--checker:#f8e8db;--ink:#372432;--muted:#725765;--line:#e6cfc5;--accent:#912f53;--tag:#fbe3e6}
+  :root.dark {color-scheme:dark;--page:#211821;--surface:#2b202b;--tile:#302330;--checker:#3a2937;--ink:#fff0e8;--muted:#d1adbc;--line:#51404d;--accent:#ffacc4;--tag:#492b3e}
+  * {box-sizing:border-box}
+  body {margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+  main {width:min(1120px,100% - 48px);margin:0 auto;padding:52px 0 38px}
+  header {display:grid;grid-template-columns:1fr 220px;align-items:center;gap:30px;min-height:220px;border-bottom:1px solid var(--line);padding-bottom:30px}
+  .tag {font-size:12px;background:var(--tag);color:var(--accent);display:inline-block;border-radius:50px;padding:4px 13px;letter-spacing:.08em}
+  h1 {font:normal clamp(48px,8vw,94px)/.98 Georgia,serif;margin:12px 0;letter-spacing:-.065em}
+  p {margin:0;color:var(--muted)}
+  .hero-art {justify-self:center;width:192px;height:192px;display:grid;place-items:center;background:var(--tag);border:1px solid var(--line);border-radius:36% 50% 42% 52%}
+  canvas {display:block}
+  .bar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:25px 0 16px}
+  .bar div {display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  button {font:inherit;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;cursor:pointer}
+  [aria-pressed=true] {color:var(--accent);background:var(--tag);border-color:var(--accent)}
+  .grid {display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+  .card {border:1px solid var(--line);background:var(--surface);border-radius:13px;overflow:hidden;min-width:0;color:var(--ink);padding:0;text-align:left}
+  .card:hover,.card:focus-visible {border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+  .sample {height:117px;display:grid;place-items:center;background:conic-gradient(var(--checker) 25%,var(--tile) 0 50%,var(--checker) 0 75%,var(--tile) 0) 0 0/16px 16px}
+  .card canvas {width:104px;height:104px;pointer-events:none}
+  .actual-size .card canvas {width:var(--preview-size);height:var(--preview-size)}
+  .caption {display:flex;align-items:center;justify-content:space-between;gap:4px;padding:9px 11px;min-height:44px;font-size:13px}
+  .caption small {color:var(--muted);font-family:monospace}
+  footer {padding-top:17px;font-size:13px}
+  @media(max-width:850px) {.grid {grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:550px) {main {width:calc(100% - 28px);padding-top:24px}header {grid-template-columns:1fr auto;gap:10px;min-height:145px}.hero-art {width:86px;height:86px}.hero-art canvas {width:81px;height:81px}.grid {grid-template-columns:repeat(2,1fr)}h1 {font-size:clamp(33px,10vw,52px)}}
+</style>
+<main>
+  <header>
+    <div><span class="tag">精细插画光标</span><h1>Gemini Yemao</h1><p>18 种状态，8 帧循环，三档尺寸</p></div>
+    <div class="hero-art" aria-hidden="true"><canvas id="hero" width="180" height="180"></canvas></div>
+  </header>
+  <div class="bar">
+    <div id="sizes" role="group" aria-label="光标尺寸"><button data-size="32">32 px</button><button data-size="48">48 px</button><button data-size="64">64 px</button></div>
+    <div><button id="actual" aria-pressed="false">实际大小</button><button id="theme" aria-pressed="false">深色背景</button><button id="play">暂停动画</button></div>
+  </div>
+  <section class="grid" aria-label="光标列表" id="grid"></section>
+  <footer><p>将鼠标移到卡片上试用静态光标，单击卡片可显示标有坐标的点击热点。</p></footer>
+</main>
+<script>
+const roles = /* DATA */ [];
+const grid = document.querySelector('#grid');
+const play = document.querySelector('#play');
+const theme = document.querySelector('#theme');
+const actual = document.querySelector('#actual');
+let size = 64;
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let frame = 0;
+const draw = (canvas, img, pixels, index, marker) => {
+  if (!img.complete || !img.naturalWidth) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, index * pixels, pixels, pixels, 0, 0, canvas.width, canvas.height);
+  if (marker) {
+    const [x,y] = marker.map((v) => (v+.5)*canvas.width/pixels);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(x-4,y-4,8,8);
+    ctx.strokeStyle = '#242029'; ctx.lineWidth = 1; ctx.strokeRect(x-4,y-4,8,8);
+  }
+};
+const cards = roles.map(({label,id,data}) => {
+  const card = document.createElement('button');
+  card.className = 'card';
+  card.setAttribute('aria-pressed', 'false');
+  card.innerHTML = '<span class="sample"><canvas width="104" height="104"></canvas></span><span class="caption"><span></span><small></small></span>';
+  const canvas = card.querySelector('canvas');
+  card.querySelector('.caption span').textContent = label;
+  const coordinate = card.querySelector('small');
+  const images = Object.fromEntries(Object.entries(data).map(([n,variant]) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + variant.png;
+    img.onload = render;
+    return [n,img];
+  }));
+  card.onclick = () => {
+    card.setAttribute('aria-pressed', card.getAttribute('aria-pressed') === 'false');
+    render();
+  };
+  grid.append(card);
+  return {card, canvas, coordinate, images, data, id};
+});
+function render() {
+  const hero = document.querySelector('#hero');
+  draw(hero,cards[0].images[64],64,frame);
+  for (const {card,canvas,coordinate,images,data} of cards) {
+    const mark = card.getAttribute('aria-pressed') === 'true';
+    coordinate.textContent = mark ? data[size].hot.join(', ') : '';
+    const width = grid.classList.contains('actual-size') ? size : 104;
+    if (canvas.width !== width) canvas.width = canvas.height = width;
+    draw(canvas,images[size],size,frame,mark && data[size].hot);
+  }
+}
+function select(newSize) {
+  size = newSize;
+  grid.style.setProperty('--preview-size',`${size}px`);
+  document.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.size) === size));
+  cards.forEach(({card,data}) => {
+    const [x,y] = data[size].hot;
+    card.style.cursor = `url("data:image/png;base64,${data[size].still}") ${x} ${y}, pointer`;
+  });
+  render();
+}
+play.textContent = playing ? '暂停动画' : '播放动画';
+play.onclick = () => { playing = !playing; play.textContent = playing ? '暂停动画' : '播放动画'; };
+theme.onclick = () => theme.setAttribute('aria-pressed', document.documentElement.classList.toggle('dark'));
+actual.onclick = () => { actual.setAttribute('aria-pressed', grid.classList.toggle('actual-size')); render(); };
+document.querySelector('#sizes').onclick = e => { if (e.target.dataset.size) select(Number(e.target.dataset.size)); };
+select(size);
+setInterval(() => { if (playing) { frame = (frame + 1) % 8; render(); } }, 140);
+</script>
+</html>
